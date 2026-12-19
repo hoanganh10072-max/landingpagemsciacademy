@@ -57,9 +57,9 @@ Thay URL bằng địa chỉ repository thật. Nếu Git yêu cầu thiết l�
 
 ## 5. Trạng thái nội dung
 
-- Giáo trình, dự án và thông tin khóa học hiện là nội dung minh họa.
+- Mục Lộ trình trình bày chương trình Unreal Engine 5 Cơ bản và Nâng cao, mỗi khóa 28 buổi. Ba dự án ở mục Dự án là concept minh họa.
 - Form tư vấn kiểm tra dữ liệu local, cho tải bản nháp và không gửi dữ liệu tới máy chủ hay CRM.
-- Trước khi công bố chính thức, thay thông tin khóa học thực tế và kết nối hệ thống tiếp nhận lead phù hợp.
+- Thông tin học phí và ngày khai giảng đang được cập nhật. Form tư vấn cần kết nối hệ thống tiếp nhận lead trước khi sử dụng cho tuyển sinh.
 - Hình ảnh concept không phải dự án của học viên. Logo do M-SCI cung cấp qua poster; các font đi kèm giấy phép OFL trong `assets/licenses/`.
 - Không chứa khóa API, thông tin đăng nhập, Git credentials hoặc cấu hình hosting riêng của ChatGPT.
 

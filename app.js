@@ -15,50 +15,52 @@ function updateChecklist(list, skills) {
   list.replaceChildren(...items);
 }
 
-const roadmap = [
- {title:'Unreal Fundamentals',desc:'Hiểu cách Unreal Engine tổ chức một project, làm việc với Level, Actor và Components. Bắt đầu bằng các tương tác đơn giản.',skills:['Editor, Level, Actor & Components','Input, Camera và Character cơ bản','Vật liệu, ánh sáng và môi trường'],output:'Một scene 3D tương tác được.',image:'project-1.webp',tag:'Concept thực hành nền tảng'},
- {title:'Blueprint & Gameplay',desc:'Chuyển ý tưởng thành logic vận hành bằng Blueprint. Xây dựng cơ chế chơi, phản hồi và điều kiện hoàn thành.',skills:['Variables, Events và Functions','Collision, tương tác, điều kiện thắng/thua','UI, điểm số và trạng thái game'],output:'Prototype có vòng lặp gameplay cơ bản.',image:'project-1.webp',tag:'Concept gameplay platform'},
- {title:'C++ & Game Systems',desc:'Tiếp cận lập trình C++ và cách tổ chức các hệ thống gameplay. Kết hợp công cụ trực quan và code ở phạm vi phù hợp.',skills:['C++ cơ bản trong ngữ cảnh Unreal','Kiến trúc gameplay và tái sử dụng logic','Debug, dữ liệu và hệ thống tương tác'],output:'Prototype có các hệ thống được tổ chức rõ ràng.',image:'project-3.webp',tag:'Concept hệ thống game'},
- {title:'Final Game Project',desc:'Tổng hợp các kiến thức đã học vào dự án có phạm vi kiểm soát. Hoàn thiện trải nghiệm người chơi và chuẩn bị bản trình diễn.',skills:['Lập kế hoạch, thiết kế và tích hợp tính năng','Kiểm thử, xử lý lỗi và tối ưu cơ bản','Đóng gói bản chơi thử và trình bày dự án'],output:'Bản prototype có thể trình diễn.',image:'project-2.webp',tag:'Concept dự án cuối khóa'}
-];
-const tabs=$$('.road-tab');
-function setStep(i,focus=false){
- const data=roadmap[i];
- if(!data) return;
- tabs.forEach((b,index)=>{const active=i===index;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});
- const panel=$('#road-panel'); panel.setAttribute('aria-labelledby','step'+i);
- const copy=$('#roadCopy'); copy.replaceChildren();
- const eyebrow=document.createElement('p');eyebrow.className='eyebrow';eyebrow.textContent='CHẶNG '+String(i+1).padStart(2,'0');
- const title=document.createElement('h3');title.textContent=data.title;
- const desc=document.createElement('p');desc.textContent=data.desc;
- const list=document.createElement('ul');list.className='checklist';
- updateChecklist(list, data.skills);
- const h=document.createElement('h4');h.textContent='SẢN PHẨM DỰ KIẾN';
- const out=document.createElement('p');out.textContent=data.output;out.style.marginBottom='0';
- copy.append(eyebrow,title,desc,list,h,out);
- const image = $('#roadImage');
- const imagePath = 'assets/' + data.image;
- const imageChanged = image.getAttribute('src') !== imagePath;
- if (imageChanged) image.src = imagePath;
- image.alt = data.tag;
- $('#roadImageTag').textContent = data.tag;
- if (panel.dataset.step !== undefined && panel.dataset.step !== String(i) && !reducedMotion.matches && copy.animate) {
-   copy.getAnimations().forEach(animation => animation.cancel());
-   copy.animate([{ opacity: .65, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], {
-     duration: 320, easing: 'ease-out',
-   });
-   if (imageChanged) {
-     image.getAnimations().forEach(animation => animation.cancel());
-     image.animate([{ opacity: .5, scale: '1.055' }, { opacity: 1, scale: '1' }], {
-       duration: 440, easing: 'ease-out',
-     });
-   }
- }
- panel.dataset.step = i;
- if(focus) tabs[i].focus();
+const trackTablist = $('.track-tabs');
+const trackTabs = $$('.track-tab', trackTablist);
+const trackPanels = trackTabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+let currentTrack = -1;
+let trackAnimation;
+
+function selectTrack(index) {
+  if (index === currentTrack) return;
+  trackAnimation?.cancel();
+  trackTabs.forEach((tab, tabIndex) => {
+    const selected = index === tabIndex;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    trackPanels[tabIndex].hidden = !selected;
+  });
+  const panel = trackPanels[index];
+  if (currentTrack !== -1 && !reducedMotion.matches && panel.animate) {
+    trackAnimation = panel.animate([{ opacity: .68, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], {
+      duration: 290, easing: 'ease-out',
+    });
+  }
+  currentTrack = index;
 }
-tabs.forEach((b,i)=>{b.addEventListener('click',()=>setStep(i));b.addEventListener('keydown',e=>{let next; if(['ArrowDown','ArrowRight'].includes(e.key))next=(i+1)%tabs.length;else if(['ArrowUp','ArrowLeft'].includes(e.key))next=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=tabs.length-1;else return;e.preventDefault();setStep(next,true);});});
-setStep(0);
+
+trackTabs.forEach((tab, index) => {
+  const panel = trackPanels[index];
+  panel.setAttribute('role', 'tabpanel');
+  panel.setAttribute('aria-labelledby', tab.id);
+  panel.tabIndex = 0;
+  tab.addEventListener('click', () => selectTrack(index));
+  tab.addEventListener('keydown', event => {
+    let next;
+    switch (event.key) {
+      case 'ArrowRight': next = (index + 1) % trackTabs.length; break;
+      case 'ArrowLeft': next = (index + trackTabs.length - 1) % trackTabs.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = trackTabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectTrack(next);
+    trackTabs[next].focus();
+  });
+});
+selectTrack(0);
+trackTablist.hidden = false;
 const menu=$('#menuToggle'), nav=$('#navLinks');
 function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Mở menu');}
 menu.addEventListener('click',()=>{const open=!nav.classList.contains('open');nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Đóng menu':'Mở menu');});
@@ -78,7 +80,7 @@ if('IntersectionObserver' in window){
      reveal.unobserve(entry.target);
    });
  }, { threshold: .12 });
- $$('.section-head, .course-feature, .skill-grid, .roadmap, .project-card, .process article, .info-grid, .faq-intro, .consult-copy')
+ $$('.section-head, .course-feature, .skill-grid, .track-tabs, .project-card, .process article, .info-grid, .faq-intro, .consult-copy')
    .forEach(element => reveal.observe(element));
 }
 
