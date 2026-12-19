@@ -1,0 +1,13 @@
+{
+  "name": "msci-academy-unreal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website gioi thieu khoa hoc Unreal Engine cua M-SCI Academy",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "check": "node --check app.js && node --check scripts/serve.mjs && node scripts/check.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
